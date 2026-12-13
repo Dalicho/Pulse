@@ -38,7 +38,7 @@ export default function LoginPage() {
         const { data, error } = await sb().auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { name: name.trim(), locale }, emailRedirectTo: window.location.origin },
+          options: { data: { name: name.trim(), locale }, emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/` },
         });
         if (error) throw error;
         if (!data.session) setNotice(t("auth.confirmEmail"));

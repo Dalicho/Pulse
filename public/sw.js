@@ -1,8 +1,10 @@
 /* PULSE service worker — caches the app shell only. Workout data always goes to Supabase. */
-const CACHE = "pulse-shell-v1";
+const CACHE = "pulse-shell-v2";
+// Base path of the app ("/" locally, "/Pulse/" on GitHub Pages), taken from where the worker is served.
+const BASE = new URL("./", self.location.href).pathname;
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest"])).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll([BASE, BASE + "manifest.webmanifest"])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -18,7 +20,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return; // never intercept Supabase/API calls
 
   // Hashed build assets and icons: cache-first.
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith(BASE + "_next/static/") || url.pathname.startsWith(BASE + "icons/")) {
     event.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
@@ -34,7 +36,7 @@ self.addEventListener("fetch", (event) => {
       fetch(req).then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
-      }).catch(() => caches.match(req).then((hit) => hit || caches.match("/"))),
+      }).catch(() => caches.match(req).then((hit) => hit || caches.match(BASE))),
     );
   }
 });

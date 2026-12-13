@@ -51,13 +51,14 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=...`}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { ready, session, t, loadError, reload, profile } = useApp();
-  const pathname = usePathname();
+  const rawPath = usePathname();
+  const pathname = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath;
   const router = useRouter();
   const isLogin = pathname === "/login";
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      navigator.serviceWorker.register(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/sw.js`).catch(() => {});
     }
   }, []);
 

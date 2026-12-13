@@ -4,15 +4,17 @@ import "./globals.css";
 import { AppProvider } from "@/lib/app";
 import { AppShell } from "@/components/AppShell";
 
+const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export const metadata: Metadata = {
   title: "PULSE",
   description: "Strength & workout tracker",
   applicationName: "PULSE",
-  manifest: "/manifest.webmanifest",
+  manifest: `${base}/manifest.webmanifest`,
   appleWebApp: { capable: true, title: "PULSE", statusBarStyle: "default" },
   icons: {
-    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    icon: [{ url: `${base}/icons/icon-192.png`, sizes: "192x192", type: "image/png" }],
+    apple: [{ url: `${base}/icons/apple-touch-icon.png`, sizes: "180x180" }],
   },
 };
 
